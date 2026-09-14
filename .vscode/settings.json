@@ -1,0 +1,12 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^npm --version$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^npm\\.cmd run build$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
