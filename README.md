@@ -2,14 +2,7 @@
 
 Chandra Lens is a demo-ready React + TypeScript research prototype for cross-mission lunar image correspondence. It is designed around the idea of reverse image search for the Moon: the same terrain, found across different resolutions, illumination conditions, and imaging modalities.
 
-## Run locally
-
-```bash
-npm install
-npm run dev
-```
-
-Use `npm run build` for a production build. The mock service layer in `src/api` can be replaced with a FastAPI client by setting `VITE_API_BASE_URL`.
+site link : https://quickbow.github.io/chandra-lens/
 
 ## Mission data sources
 
