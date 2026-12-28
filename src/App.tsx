@@ -201,6 +201,16 @@ function App() {
         </div>
       )}
 
+      {import.meta.env.PROD && (
+        <div className="alert-banner" role="note">
+          <AlertTriangle size={15} />
+          <span>
+            Public shared service: visitors can view, change, and remove shared uploads and results.
+            Do not enter personal data, passwords, or session cookies.
+          </span>
+        </div>
+      )}
+
       <main>
         <Routes>
           <Route
@@ -759,9 +769,11 @@ function QueryAndMatchPage({
         <button className={tab === 'unified' ? 'active' : ''} onClick={() => setTab('unified')}>
           <Globe2 size={14} /> 1. Same-Location Query (All Satellites)
         </button>
-        <button className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>
-          <KeyRound size={14} /> 2. Archive Login Accounts
-        </button>
+        {!import.meta.env.PROD && (
+          <button className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>
+            <KeyRound size={14} /> 2. Archive Login Accounts
+          </button>
+        )}
         <button className={tab === 'ingest' ? 'active' : ''} onClick={() => setTab('ingest')}>
           <Upload size={14} /> 3. Ingest CH2 PDS4 Data
         </button>
@@ -994,9 +1006,11 @@ function QueryAndMatchPage({
                     </div>
                   ))}
                   <div className="btn-row" style={{ marginTop: 10 }}>
-                    <button className="secondary-button small" onClick={() => setTab('accounts')}>
-                      <KeyRound size={12} /> {pradanAccount?.session_active ? 'PRADAN Connected' : 'Login PRADAN'}
-                    </button>
+                    {!import.meta.env.PROD && (
+                      <button className="secondary-button small" onClick={() => setTab('accounts')}>
+                        <KeyRound size={12} /> {pradanAccount?.session_active ? 'PRADAN Connected' : 'Login PRADAN'}
+                      </button>
+                    )}
                     <a className="text-button" href="https://chmapbrowse.issdc.gov.in/" target="_blank" rel="noreferrer">
                       CHMAP Browse <ExternalLink size={11} />
                     </a>
@@ -1081,7 +1095,7 @@ function QueryAndMatchPage({
       )}
 
       {/* ── TAB 2: DIRECT ARCHIVE LOGIN ACCOUNTS (PPT SLIDE 6) ── */}
-      {tab === 'accounts' && (
+      {!import.meta.env.PROD && tab === 'accounts' && (
         <div className="search-layout">
           <div className="panel search-card">
             <span className="eyebrow">ISRO PRADAN DIRECT SESSION LOGIN</span>

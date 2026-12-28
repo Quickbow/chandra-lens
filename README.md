@@ -14,7 +14,7 @@ Real-data **multi-modal, Sun-angle & scale-invariant lunar image correspondence*
 
 ## Reference Data Sources (PPT Slide 6)
 
-- **ISRO PRADAN / Chandrayaan-2 (OHRC, TMC-2, IIRS):** `https://pradan.issdc.gov.in/ch2/` & `https://chmapbrowse.issdc.gov.in/` — sign in with your own account inside **Query & Match → 2. Archive Login Accounts** (credentials stay strictly in backend RAM; never saved to disk or browser storage; CAPTCHA/OTP gates are handled honestly via browser-cookie attach or direct upload).
+- **ISRO PRADAN / Chandrayaan-2 (OHRC, TMC-2, IIRS):** `https://pradan.issdc.gov.in/ch2/` & `https://chmapbrowse.issdc.gov.in/` — PRADAN credentials and cookies are accepted only in local development; production sign-in is disabled.
 - **NASA LROC / LRO-NAC:** `https://lroc.im-ldi.com/` & `https://pds.nasa.gov/` — **live public API** via NASA PDS ODE REST (`CDRNAC4` / `EDRNAC4`).
 - **JAXA DARTS / SELENE Kaguya TC:** `https://darts.isas.jaxa.jp/` — **live public API** via USGS Astrogeology STAC.
 - **H3 Geospatial Indexing:** `https://h3geo.org/`.
@@ -47,28 +47,30 @@ npm run dev
 
 ## Deploy online
 
-GitHub Pages hosts the frontend only. The Python API must run on a separate container host; the site still has one user-facing GitHub Pages URL.
+The frontend is a static Vite site for Vercel. The FastAPI backend runs as a Docker web service on Render, with a persistent data disk and a separate Render PostgreSQL database.
 
-**Privacy blocker:** the current backend has no user authentication or per-user data isolation. Its database, uploaded files, and in-memory PRADAN session are shared by all API callers. CORS is not access control. Do not expose this backend to the public internet or enter real archive credentials/private data until authentication and per-user authorization are implemented. With no identity provider, a private public multi-user deployment cannot be guaranteed.
+**Public shared mode:** this deployment has no sign-in. The API is publicly callable; all visitors share the same database, uploads, results, and can modify or remove shared records. CORS is not access control. Do not enter personal data, passwords, or session cookies. PRADAN sign-in is disabled in the production frontend and backend.
 
-### GitHub Pages frontend
+### Render backend
 
-1. Push the repository to GitHub and select **Settings → Pages → Build and deployment → GitHub Actions**.
-2. Under **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_BASE_URL` with the public HTTPS origin of the deployed API (for example, `https://your-api.example.com`, with no trailing slash or `/api`).
-3. Push to `main` or run the **Deploy to GitHub Pages** workflow. It builds and publishes the frontend. The browser-visible API URL is configuration, not a secret.
+1. In Render, create a PostgreSQL database and enable PostGIS with `CREATE EXTENSION postgis;`.
+2. Create a Blueprint from this repository and branch `copilot/deployment-prep`; Render reads [`render.yaml`](./render.yaml) and builds the root [`Dockerfile`](./Dockerfile).
+3. When prompted, set `DATABASE_URL` to the database's internal connection string and `CORS_ORIGINS` to the Vercel site's origin (for example, `https://chandra-lens.vercel.app`, without a path or trailing slash). The Blueprint turns off PRADAN sign-in and mounts a persistent disk at `/app/backend/data`.
+4. Wait for the service to become healthy, then verify `https://<render-service>.onrender.com/api/health` returns `"status":"ok"`.
 
-### Backend
+The Render service and persistent disk require a paid plan. Check the current plan and storage charges before confirming creation.
 
-1. Create a container service on a host that supports Docker, persistent storage, and outbound HTTPS. Use the repository root as the build context and its `Dockerfile`; expose the service's assigned port.
-2. Attach a persistent volume at `/app/backend/data`. The database stores records, while this directory also stores uploaded products, previews, model files, and downloaded imagery.
-3. Configure `DATABASE_URL` to a managed PostgreSQL database with PostGIS enabled. Do not use the development password from `docker-compose.yml` in production.
-4. Configure `CORS_ORIGINS` to the GitHub Pages **origin** only, such as `https://quickbow.github.io` (no repository path or trailing slash). The default allows local Vite development only.
-5. After deploy, confirm `https://your-api.example.com/api/health` responds with `"status":"ok"`. Update the GitHub Actions variable `VITE_API_BASE_URL` to that API origin and rerun the Pages workflow.
+### Vercel frontend
 
-Do not commit passwords, database URLs, archive credentials, uploaded data, or personal files. Keep backend secrets in the hosting provider's private environment settings. `VITE_*` values are included in the public frontend bundle and must never contain secrets. Before making a repository public, inspect its tracked files and Git commit history for personal information; `.gitignore` does not remove previously committed data or metadata. A public Pages site and everything sent to its visitors are public.
+1. Import `Quickbow/chandra-lens` into Vercel and select `copilot/deployment-prep` as the production branch.
+2. Add the environment variable `VITE_API_BASE_URL` with the Render service's HTTPS origin (no trailing slash or `/api`). Set it before the first successful build; the Vite config fails rather than silently building with `localhost`.
+3. Deploy. Vercel uses [`vercel.json`](./vercel.json) for the SPA route fallback. Copy the final Vercel origin into Render's `CORS_ORIGINS` if it differs from the value set earlier, then redeploy the Render service.
+4. Open the Vercel site and test health, search, upload, and matching. The Vercel URL is the user-facing site link; the backend URL is only used by the app.
+
+Do not commit passwords, database URLs, archive credentials, uploaded data, or personal files. `VITE_*` values are public in the built site and must never contain secrets. GitHub Pages is not used for this Vercel deployment.
 
 ## Key workflows
 
 1. **Same-Location Query (All Satellites):** Enter any `(lat, lon)` in **Query & Match → 1. Same-Location Query** to compute its H3 hexagon ring (`res 4/6/8`), load synchronized same-BBOX layers (**NASA LROC WAC**, **JAXA Kaguya TC Ortho**, **LOLA + Kaguya DEM**), and list real overlapping **Chandrayaan-2**, **LRO-NAC**, and **Kaguya TC** scenes side by side.
-2. **Archive Login Accounts:** Sign into **ISRO PRADAN** directly through your local FastAPI backend (in-memory session) or attach a browser session cookie if PRADAN shows a CAPTCHA/SSO challenge.
+2. **Archive Login Accounts:** PRADAN sign-in is available only in local development. It is intentionally disabled in the public shared deployment.
 3. **Self-Improving Model:** Every completed match logs real keypoint features into `training_samples`. Click **Confirm Match** or **Reject Match** on **Results**, then open **AI & Analytics → Train / Retrain on DB Data** to train a new versioned PyTorch `KeypointInlierNet` checkpoint (`v1`, `v2`, …) with real held-out accuracy, F1, AUC, and loss curves.
