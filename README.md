@@ -47,6 +47,8 @@ npm run dev
 
 ## Deploy online
 
+Existing GitHub Pages preview: https://quickbow.github.io/chandra-lens/ (frontend-only; the current full deployment uses Vercel and Render).
+
 The frontend is a static Vite site for Vercel. The FastAPI backend runs as a Docker web service on Render, with a persistent data disk and a separate Render PostgreSQL database.
 
 **Public shared mode:** this deployment has no sign-in. The API is publicly callable; all visitors share the same database, uploads, results, and can modify or remove shared records. CORS is not access control. Do not enter personal data, passwords, or session cookies. PRADAN sign-in is disabled in the production frontend and backend.
