@@ -4,3 +4,12 @@ dist/
 .env
 .env.local
 .env.*.local
+__pycache__/
+*.pyc
+backend/data/ch2/
+backend/data/lroc/
+backend/data/previews/
+backend/data/registered/
+backend/data/models/
+backend/data/uploads/
+backend/data/*.db*

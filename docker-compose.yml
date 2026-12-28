@@ -1,0 +1,22 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: chandra-lens-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chandra_lens
+      POSTGRES_USER: chandra
+      POSTGRES_PASSWORD: chandra_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./backend/schema_postgis.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chandra -d chandra_lens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgis_data:
