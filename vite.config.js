@@ -7,7 +7,7 @@ export default defineConfig(function (_a) {
         throw new Error('Set VITE_API_BASE_URL to the deployed backend origin before building.');
     }
     return {
-        base: env.GITHUB_PAGES === 'true' ? '/chandra-lens/' : '/',
+        base: '/',
         plugins: [react()],
     };
 });

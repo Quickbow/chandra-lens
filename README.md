@@ -54,7 +54,7 @@ The frontend is a static Vite site for Vercel. The FastAPI backend runs as a Doc
 ### Render backend
 
 1. In Render, create a PostgreSQL database and enable PostGIS with `CREATE EXTENSION postgis;`.
-2. Create a Blueprint from this repository and branch `copilot/deployment-prep`; Render reads [`render.yaml`](./render.yaml) and builds the root [`Dockerfile`](./Dockerfile).
+2. Create a Blueprint from this repository's `main` branch; Render reads [`render.yaml`](./render.yaml) and builds the root [`Dockerfile`](./Dockerfile).
 3. When prompted, set `DATABASE_URL` to the database's internal connection string and `CORS_ORIGINS` to the Vercel site's origin (for example, `https://chandra-lens.vercel.app`, without a path or trailing slash). The Blueprint turns off PRADAN sign-in and mounts a persistent disk at `/app/backend/data`.
 4. Wait for the service to become healthy, then verify `https://<render-service>.onrender.com/api/health` returns `"status":"ok"`.
 
@@ -62,7 +62,7 @@ The Render service and persistent disk require a paid plan. Check the current pl
 
 ### Vercel frontend
 
-1. Import `Quickbow/chandra-lens` into Vercel and select `copilot/deployment-prep` as the production branch.
+1. Import `Quickbow/chandra-lens` into Vercel and select `main` as the production branch.
 2. Add the environment variable `VITE_API_BASE_URL` with the Render service's HTTPS origin (no trailing slash or `/api`). Set it before the first successful build; the Vite config fails rather than silently building with `localhost`.
 3. Deploy. Vercel uses [`vercel.json`](./vercel.json) for the SPA route fallback. Copy the final Vercel origin into Render's `CORS_ORIGINS` if it differs from the value set earlier, then redeploy the Render service.
 4. Open the Vercel site and test health, search, upload, and matching. The Vercel URL is the user-facing site link; the backend URL is only used by the app.

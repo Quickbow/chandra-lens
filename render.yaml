@@ -3,7 +3,7 @@ services:
     name: chandra-lens-api
     runtime: docker
     plan: standard
-    branch: copilot/deployment-prep
+    branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health

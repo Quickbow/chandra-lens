@@ -8,7 +8,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    base: env.GITHUB_PAGES === 'true' ? '/chandra-lens/' : '/',
+    base: '/',
     plugins: [react()],
   };
 });
