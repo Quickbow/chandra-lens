@@ -1,9 +1,0 @@
-.git
-.github
-node_modules
-dist
-*.tsbuildinfo
-.env*
-backend/data
-__pycache__
-*.py[cod]

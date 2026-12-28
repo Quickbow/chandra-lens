@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
 import time
 import zipfile
@@ -84,24 +83,9 @@ app = FastAPI(
     version="2.0.0",
 )
 
-PRADAN_AUTH_ENABLED = os.environ.get("ENABLE_PRADAN_AUTH", "true").strip().lower() in {
-    "1",
-    "true",
-    "yes",
-}
-
-cors_origins = [
-    origin.strip()
-    for origin in os.environ.get(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -120,30 +104,6 @@ init_db()
 app.mount("/files/previews", StaticFiles(directory=str(PREVIEWS_DIR)), name="previews")
 app.mount("/files/lroc", StaticFiles(directory=str(LROC_DIR)), name="lroc")
 app.mount("/files/registered", StaticFiles(directory=str(REGISTERED_DIR)), name="registered")
-
-
-def _accounts_status() -> dict[str, Any]:
-    status = get_accounts_status()
-    if not PRADAN_AUTH_ENABLED:
-        for portal in status["portals"]:
-            if portal["id"] == "pradan":
-                portal.update(
-                    authenticated=False,
-                    session_active=False,
-                    username=None,
-                    last_login_at=None,
-                    login_mode=None,
-                    message="PRADAN sign-in is disabled on this public service.",
-                )
-    return status
-
-
-def _require_pradan_auth_enabled() -> None:
-    if not PRADAN_AUTH_ENABLED:
-        raise HTTPException(
-            status_code=503,
-            detail="PRADAN sign-in is disabled on this public service.",
-        )
 
 
 def _preview_url_for_path(path: Path | None) -> str | None:
@@ -298,7 +258,7 @@ def health() -> dict[str, Any]:
             "dossiers": _v(dossier_count),
         },
         "algorithms": available_algorithms(),
-        "accounts": _accounts_status(),
+        "accounts": get_accounts_status(),
         "adaptive_model": get_adaptive_model_status(),
         "archives": {
             "ch2_portal": "https://pradan.issdc.gov.in/ch2/",
@@ -318,7 +278,7 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/accounts/status")
 def accounts_status() -> dict[str, Any]:
-    return _accounts_status()
+    return get_accounts_status()
 
 
 class PradanLoginRequest(BaseModel):
@@ -329,7 +289,6 @@ class PradanLoginRequest(BaseModel):
 
 @app.post("/api/accounts/pradan/login")
 def pradan_login_endpoint(req: PradanLoginRequest) -> dict[str, Any]:
-    _require_pradan_auth_enabled()
     return login_pradan(req.username, req.password, portal_url=req.portal_url)
 
 
@@ -341,13 +300,11 @@ class PradanCookieRequest(BaseModel):
 
 @app.post("/api/accounts/pradan/cookie")
 def pradan_cookie_endpoint(req: PradanCookieRequest) -> dict[str, Any]:
-    _require_pradan_auth_enabled()
     return attach_pradan_cookie(req.cookie_header, req.username_label, req.portal_url)
 
 
 @app.post("/api/accounts/pradan/logout")
 def pradan_logout_endpoint() -> dict[str, Any]:
-    _require_pradan_auth_enabled()
     return logout_pradan()
 
 
