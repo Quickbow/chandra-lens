@@ -50,3 +50,8 @@ npm run dev
 1. **Same-Location Query (All Satellites):** Enter any `(lat, lon)` in **Query & Match → 1. Same-Location Query** to compute its H3 hexagon ring (`res 4/6/8`), load synchronized same-BBOX layers (**NASA LROC WAC**, **JAXA Kaguya TC Ortho**, **LOLA + Kaguya DEM**), and list real overlapping **Chandrayaan-2**, **LRO-NAC**, and **Kaguya TC** scenes side by side.
 2. **Archive Login Accounts:** Sign into **ISRO PRADAN** directly through your local FastAPI backend (in-memory session) or attach a browser session cookie if PRADAN shows a CAPTCHA/SSO challenge.
 3. **Self-Improving Model:** Every completed match logs real keypoint features into `training_samples`. Click **Confirm Match** or **Reject Match** on **Results**, then open **AI & Analytics → Train / Retrain on DB Data** to train a new versioned PyTorch `KeypointInlierNet` checkpoint (`v1`, `v2`, …) with real held-out accuracy, F1, AUC, and loss curves.
+
+
+## MODEL WEBSITE
+
+<a href="https://quickbow.github.io/chandra-lens" target="_blank">Visit Website</a>
