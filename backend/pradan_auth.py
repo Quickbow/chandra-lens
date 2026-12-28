@@ -29,6 +29,12 @@ from bs4 import BeautifulSoup
 PRADAN_BASE = "https://pradan.issdc.gov.in"
 PRADAN_CH2_URL = "https://pradan.issdc.gov.in/ch2/"
 CHMAP_URL = "https://chmapbrowse.issdc.gov.in/"
+CHMAP_OIDC_URL = (
+    "https://idp.issdc.gov.in/auth/realms/issdc/protocol/openid-connect/auth"
+    "?response_type=code&client_id=ch2browse"
+    "&redirect_uri=https%3A%2F%2Fchmapbrowse.issdc.gov.in%2Fserver%2F"
+    "&login=true&scope=openid"
+)
 LROC_URL = "https://lroc.im-ldi.com/"
 DARTS_URL = "https://darts.isas.jaxa.jp/"
 NASA_PDS_URL = "https://pds.nasa.gov/"
@@ -110,7 +116,7 @@ def get_accounts_status() -> dict[str, Any]:
                 "ISRO PRADAN — Chandrayaan-2 (OHRC, TMC-2, IIRS)",
                 "ISRO / ISSDC",
                 True,
-                [PRADAN_BASE, PRADAN_CH2_URL, CHMAP_URL],
+                [PRADAN_BASE, PRADAN_CH2_URL, CHMAP_URL, CHMAP_OIDC_URL],
             ),
             _pub(
                 "nasa_lroc",
@@ -130,7 +136,7 @@ def get_accounts_status() -> dict[str, Any]:
     }
 
 
-def login_pradan(username: str, password: str, portal_url: str = PRADAN_CH2_URL, timeout: int = 20) -> dict[str, Any]:
+def login_pradan(username: str, password: str, portal_url: str = CHMAP_OIDC_URL, timeout: int = 20) -> dict[str, Any]:
     """Attempt direct session login to ISRO PRADAN using the user's own account.
 
     If PRADAN displays a CAPTCHA/SSO/OTP gate, immediately stops and reports it

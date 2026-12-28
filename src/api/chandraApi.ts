@@ -39,7 +39,13 @@ export function loginPradan(username: string, password: string, portalUrl?: stri
   }>('/api/accounts/pradan/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password, portal_url: portalUrl || 'https://pradan.issdc.gov.in/ch2/' }),
+    body: JSON.stringify({
+      username,
+      password,
+      portal_url:
+        portalUrl ||
+        'https://idp.issdc.gov.in/auth/realms/issdc/protocol/openid-connect/auth?response_type=code&client_id=ch2browse&redirect_uri=https%3A%2F%2Fchmapbrowse.issdc.gov.in%2Fserver%2F&login=true&scope=openid',
+    }),
   });
 }
 

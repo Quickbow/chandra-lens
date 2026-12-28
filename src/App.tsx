@@ -860,11 +860,6 @@ function QueryAndMatchPage({
                 <button className="primary-button" disabled={busy} onClick={() => handleUnifiedQuery()}>
                   <Search size={15} /> Query All Databases at Once
                 </button>
-                {selectedCh2Id && (
-                  <button className="secondary-button" disabled={busy} onClick={() => handleMatchAgainstRef('wms_context')}>
-                    <Sparkles size={14} /> Match CH2 vs WAC Tile
-                  </button>
-                )}
               </div>
               <div style={{ marginTop: 18 }}>
                 <span className="eyebrow">PUBLISHED LUNAR TARGETS</span>

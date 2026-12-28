@@ -284,7 +284,7 @@ def accounts_status() -> dict[str, Any]:
 class PradanLoginRequest(BaseModel):
     username: str
     password: str
-    portal_url: str = "https://pradan.issdc.gov.in/ch2/"
+    portal_url: str = "https://idp.issdc.gov.in/auth/realms/issdc/protocol/openid-connect/auth?response_type=code&client_id=ch2browse&redirect_uri=https%3A%2F%2Fchmapbrowse.issdc.gov.in%2Fserver%2F&login=true&scope=openid"
 
 
 @app.post("/api/accounts/pradan/login")
@@ -717,7 +717,7 @@ def get_wms_context(
 
 class MatchRequest(BaseModel):
     ch2_product_id: str
-    ref_type: str = Field(default="lroc_nac", description="lroc_nac | kaguya_tc | ch2_cross | wms_context")
+    ref_type: str = Field(default="lroc_nac", description="lroc_nac | kaguya_tc")
     ref_product_id: str | None = None
     algorithms: list[str] = Field(default_factory=lambda: ["superpoint_lightglue", "loftr", "sift_magsac", "akaze_magsac"])
     use_clahe: bool = True
@@ -795,30 +795,8 @@ def run_matching_endpoint(req: MatchRequest) -> dict[str, Any]:
         ref_label = f"Kaguya TC · {krow['stac_id']}"
         ref_gsd_m = krow["resolution_m"]
 
-    elif req.ref_type == "ch2_cross":
-        if not ref_product_id:
-            raise HTTPException(status_code=400, detail="ref_product_id required for Chandrayaan-2 cross-sensor matching.")
-        with get_conn() as conn:
-            ref_row = conn.execute("SELECT * FROM ch2_products WHERE id = ?", (ref_product_id,)).fetchone()
-        if not ref_row or not ref_row["preview_path"]:
-            raise HTTPException(status_code=404, detail="Reference Chandrayaan-2 product not found.")
-        ref_preview = Path(ref_row["preview_path"])
-        ref_label = f"{ref_row['instrument']} · {ref_row['product_id']}"
-        ref_gsd_m = ref_row["gsd_m"]
-
-    elif req.ref_type == "wms_context":
-        lat = ch2_row["center_lat"]
-        lon = ch2_row["center_lon"]
-        if lat is None or lon is None:
-            raise HTTPException(status_code=400, detail="Center latitude/longitude required to fetch USGS WMS context tile.")
-        span = 0.25 if ch2_row["instrument"] == "OHRC" else 0.5
-        ref_preview = fetch_usgs_wms_tile(float(lat), float(lon), half_span_deg=span)
-        if not ref_preview:
-            raise HTTPException(status_code=502, detail="Could not fetch USGS Lunar WMS context tile.")
-        ref_label = f"USGS WMS · LROC WAC Context ({lat:.3f}, {lon:.3f})"
-        ref_gsd_m = 100.0
     else:
-        raise HTTPException(status_code=400, detail=f"Unsupported ref_type: {req.ref_type}")
+        raise HTTPException(status_code=400, detail="Confidence scoring references are restricted to 'lroc_nac' (LRO-NAC) and 'kaguya_tc' (SELENE/Kaguya).")
 
     group_id = hashlib.sha1(f"{req.ch2_product_id}:{ref_product_id}:{utc_now_iso()}".encode()).hexdigest()[:14]
     site_name = req.site_name or f"{ch2_row['instrument']} · {ch2_row['product_id']}"
